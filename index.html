@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Verité Source Search</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div id="main-content">
+		<div id="control-pane">
+			<img src="env/assets/vlogo.png" alt="Verité" class="logo">
+			<div class="title">Source Search</div>
+			<div class="controls">
+				<div class="control-unit">
+					<label for="source-select">Load source:</label>
+					<select id="source-select" style="border-radius: 32px;">
+						<option value="">Select a source...</option>
+						<option value="A1880C">Albemarle 1880 Census</option>
+						<option value="A1870C">Albemarle 1870 Census</option>
+						<option value="A1860C">Albemarle 1860 Census</option>
+						<option value="A1860SC">Albemarle 1860 Slave Census</option>
+						<option value="A1850SC">Albemarle 1850 Slave Census</option>
+						<option value="AFBR">Albemarle Free Black Records</option>
+						<option value="AFB">Albemarle Freedman’s Bureau</option>
+						<option value="AFG">Albemarle Find-a-grave Records</option>
+					</select>
+				</div>
+			</div>
+		</div>
+
+		<div class="pane-label" style="margin:16px;background-color:#a73c3c" id="source-label">No source loaded yet...
+		</div>
+		<div id="source-display-pane">
+			<div id="source-grid-container`">
+				<table id="source-grid" class="data-grid">
+					<thead id="source-header"></thead>
+					<tbody id="source-body"></tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="pane-label" id="results-label" style="background-color:#2e7d32">Search
+			Results (0 rows)</div>
+		<div id="results-display-pane">`
+			<div id="results-grid-container">
+				<table id="results-grid" class="data-grid">
+					<thead id="results-header"></thead>
+					<tbody id="results-body"></tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<div id="search-pane">
+		<div class="pane-label" style="display:flex;justify-content:center;background-color:#2e7d32;margin:18px 0">
+			Search Criteria
+		</div>
+		<br>
+		<div id="search-all-container" class="field-unit"
+			style="margin-bottom: 12px; border-bottom: 1px solid #aaa; padding-bottom: 12px;">
+			<label for="search-all" style="font-weight: bold;">Search all:</label>
+			<input type="text" id="search-all" style="border-radius: 32px;" placeholder="Search any column...">
+		</div>
+
+		<div id="search-grid" class="search-grid">
+			<!-- Dynamically populated -->
+		</div>
+		<div class="search-actions">
+			<div class="control-unit">
+				<label for="use-jaro" style="">Fuzzy search:</label>
+				<input type="checkbox" id="use-jaro" checked
+					style="width: 14px; height: 14px; cursor: pointer;margin-bottom:8px"><br>
+				<label for="year-span" style="font-size:.8rem;vertical-align:2px">Year span:</label>
+				<select id="year-span" style="border-radius: 32px; height:28px;font-size:.8rem">
+					<option value="0">Exact</option>
+					<option value="1">+/- 1</option>
+					<option value="2">+/- 2</option>
+					<option value="5">+/- 5</option>
+					<option value="10">+/- 10</option>
+				</select>
+			</div>
+			<button id="search-btn" class="btn btn-search">Search</button>
+			<button id="clear-btn" class="btn btn-clear">Clear</button>
+		</div>
+		<br>
+	</div>
+
+	<div id="loading-overlay">
+		<div class="spinner"></div>
+	</div>
+
+	<script src="VirtualGrid.js"></script>
+	<script src="main.js"></script>
+</body>
+
+</html>
