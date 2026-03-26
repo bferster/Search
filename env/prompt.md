@@ -98,6 +98,8 @@ Each source contains different fields and varying numbers of rows. The first row
 
 		All other fields with text values should be compared with the search criteria using the Jaro-Winkler algorithm and included in the results if the comparison is higher than .8.
 
+		After search results are compiled, rank them using the RANKING ALGORITHM below and sort them by the score in descending order.
+
 **NICKNAMES ALGORITHM**
 
 	Remove all non-alphabetic characters and convert the name to uppercase.
@@ -124,3 +126,62 @@ Each source contains different fields and varying numbers of rows. The first row
     5. Collapse all duplicate consecutive characters (e.g., AA becomes A).
 
 
+** Fellegi-Sunter common names compensation setup:**
+
+	Create a function called buildNameFrequencies(dataset):
+		It takes an array of person objects (the 1870 dataset). It creates and returns two Map objects (firstNameFreq and lastNameFreq). It iterates through the dataset, normalizes the first_name and last_name (lowercase, trimmed), and counts their occurrences.
+
+	Create a function called getNameWeightModifier(name, freqMap):
+		It takes a normalized name and its corresponding frequency map. It returns an integer based on these rules: {
+			Name missing/not in map: 0
+			Count <= 5 (Very Rare): +15
+			Count <= 20 (Uncommon): +5
+			Count between 21 and 100 (Average): 0
+			Count > 100 (Common): -5
+			Count > 500 (Extremely Common): -15
+			}
+
+
+**RANKING ALGORITHM** 
+
+	For each of the search results calculate a  weighted point score {
+		score = 0
+		If the search criteria included a value for a field, then that field must match the criteria in order to be included in the results.
+
+		**Name matches** 
+
+			if full_name is set in search criteria {
+				if full_name is identical to the search criteria full_name then add +100 points.
+				else if last_name is identical and first_name is identical in both datasets {
+					If there is no middle_name then add +80 points.
+					else then add +80 points.
+				}
+			}
+			
+			else if last_name is set in search criteria AND if last_name is identical and norm_name is identical in both datasets then add +70 points.
+			else if last_name is set in search criteria AND else if last_name is identical AND first_name Jaro-Winkler > 0.8 then add +60 points.
+			else if last_name is set in search criteria AND first_name is identical then add +40 points.
+			else if last_name is set in search criteria AND else if last_name is Identical and the first initial of first_name is identical then add +20 points.	
+			else if last_name is set in search criteria AND else if first_name Jaro-Winkler score is ≥0.85 then add +20 points. 
+
+		**Compensate for common names**
+			If the first_name is matched in the Name_match phase, call the getNameWeightModifier() function for the first_name and add it to the score.
+			If the last_name is matched in the Name_match phase, call the getNameWeightModifier() function for the last_name and add it to the score.
+
+		**Birth Year Matches:**
+
+			if birth_year is identical in both datasets then add +50 points  
+			else if birth_year +/-2 match in both datasets then add +30 points
+			else if birth_year +/-5 match in both datasets then add +5 points
+
+		**Occupation Matches:**
+
+			if norm_occupation match in both datasets then add +10 points
+
+		**Penalties (Red Flags):**
+
+			gender mismatch: -200 points
+			contradictory birth_place: -50 points	
+			race is B or M in one dataset and W in the other dataset: -50 points
+		
+	

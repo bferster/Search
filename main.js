@@ -118,24 +118,245 @@ function nysiis(name) {
 	return res;
 }
 
-// Nicknames Logic (Simplified)
-const NICKNAMES_MAP = {
-	"WM": "WILLIAM",
-	"ROBT": "ROBERT",
-	"JAS": "JAMES",
-	"BILL": "WILLIAM",
-	"BOB": "ROBERT",
-	"JIM": "JAMES",
-	"DAN": "DANIEL",
-	"THOS": "THOMAS",
-	"SAM": "SAMUEL",
-	// Add more as needed
-};
-
 function normalizeFirstName(name) {
 	if (!name) return "";
-	let s = name.replace(/[^A-Z]/gi, '').toUpperCase();
-	return NICKNAMES_MAP[s] || s;
+	let clean = name.replace(/[^a-zA-Z]/g, '').toUpperCase();
+
+	const map = {
+		// William
+		"WM": "WILLIAM", "BILL": "WILLIAM", "BILLY": "WILLIAM",
+		"WILL": "WILLIAM", "WILLY": "WILLIAM", "WILLIE": "WILLIAM",
+
+		// Robert
+		"ROBT": "ROBERT", "ROB": "ROBERT", "BOB": "ROBERT",
+		"BOBBY": "ROBERT", "ROBBIE": "ROBERT",
+
+		// James
+		"JAS": "JAMES", "JIM": "JAMES", "JIMMY": "JAMES", "JAMIE": "JAMES",
+
+		// Charles
+		"CHAS": "CHARLES", "CHARLIE": "CHARLES", "CHUCK": "CHARLES", "CARL": "CHARLES",
+
+		// Thomas
+		"THOS": "THOMAS", "TOM": "THOMAS", "TOMMY": "THOMAS",
+
+		// John
+		"JNO": "JOHN", "JON": "JOHN", "JACK": "JOHN", "JACKIE": "JOHN",
+		"JONNY": "JOHN", "JOHNNY": "JOHN",
+
+		// Daniel
+		"DAN": "DANIEL", "DANNY": "DANIEL",
+
+		// Edward
+		"ED": "EDWARD", "EDDIE": "EDWARD", "NED": "EDWARD", "TED": "EDWARD", "TEDDY": "EDWARD",
+
+		// George
+		"GEO": "GEORGE",
+
+		// Joseph
+		"JOS": "JOSEPH", "JOE": "JOSEPH", "JOEY": "JOSEPH",
+
+		// Samuel
+		"SAM": "SAMUEL", "SAMMY": "SAMUEL",
+
+		// Alexander
+		"ALEX": "ALEXANDER", "ALECK": "ALEXANDER", "ALEC": "ALEXANDER",
+		"SANDY": "ALEXANDER",
+
+		// Patrick
+		"PAT": "PATRICK", "PADDY": "PATRICK",
+
+		// Matthew
+		"MATT": "MATTHEW", "MAT": "MATTHEW",
+
+		// Michael
+		"MIKE": "MICHAEL", "MICK": "MICHAEL", "MICKEY": "MICHAEL",
+		"MICH": "MICHAEL",
+
+		// David
+		"DAVE": "DAVID", "DAVEY": "DAVID", "DAVY": "DAVID",
+
+		// Christopher
+		"CHRIS": "CHRISTOPHER", "KIT": "CHRISTOPHER",
+
+		// Richard
+		"RICH": "RICHARD", "RICK": "RICHARD", "DICK": "RICHARD",
+		"RICHD": "RICHARD", "DICKY": "RICHARD",
+
+		// Henry
+		"HARRY": "HENRY", "HAL": "HENRY", "HEN": "HENRY",
+
+		// Benjamin
+		"BEN": "BENJAMIN", "BENNY": "BENJAMIN", "BENJ": "BENJAMIN",
+
+		// Frederick
+		"FRED": "FREDERICK", "FREDDY": "FREDERICK", "FREDK": "FREDERICK",
+
+		// Francis
+		"FRANK": "FRANCIS", "FRAN": "FRANCIS", "FRAS": "FRANCIS",
+
+		// Andrew
+		"ANDY": "ANDREW",
+
+		// Anthony
+		"TONY": "ANTHONY", "ANT": "ANTHONY",
+
+		// Arthur
+		"ART": "ARTHUR", "ARTIE": "ARTHUR",
+
+		// Albert
+		"AL": "ALBERT", "ALB": "ALBERT",
+
+		// Alfred
+		"ALF": "ALFRED", "ALFIE": "ALFRED",
+
+		// Walter
+		"WALT": "WALTER", "WALLY": "WALTER",
+
+		// Peter
+		"PETE": "PETER",
+
+		// Stephen/Steven
+		"STEVE": "STEPHEN", "STEPH": "STEPHEN",
+
+		// Nicholas
+		"NICK": "NICHOLAS", "NICKY": "NICHOLAS",
+
+		// Nathaniel
+		"NAT": "NATHANIEL", "NATE": "NATHANIEL", "NATHL": "NATHANIEL",
+
+		// Abraham
+		"ABE": "ABRAHAM",
+
+		// Isaac
+		"IKE": "ISAAC",
+
+		// Elijah
+		"LI": "ELIJAH", "LIJE": "ELIJAH",
+
+		// Emanuel / Emmanuel
+		"MANNY": "EMANUEL", "MANUEL": "EMANUEL",
+
+		// Harvey
+		"HARV": "HARVEY",
+
+		// Lewis / Louis
+		"LEW": "LEWIS",
+
+		// Moses
+		"MOSE": "MOSES",
+
+		// Solomon
+		"SOL": "SOLOMON",
+
+		// Tobias
+		"TOBY": "TOBIAS",
+
+		// Jeremiah
+		"JERRY": "JEREMIAH", "JER": "JEREMIAH",
+
+		// Ezekiel
+		"ZEKE": "EZEKIEL",
+
+		// Cornelius
+		"NEIL": "CORNELIUS", "CORN": "CORNELIUS",
+
+		// Bartholomew
+		"BART": "BARTHOLOMEW",
+
+		// Edmund
+		"ED": "EDMUND",  // overlaps with Edward — order-dependent; keep Edward last if you split
+
+		// Archibald
+		"ARCH": "ARCHIBALD", "ARCHIE": "ARCHIBALD",
+
+		// Augustus
+		"GUS": "AUGUSTUS",
+
+		// Ambrose
+		"AMB": "AMBROSE",
+
+		// Zachariah / Zachary
+		"ZACH": "ZACHARIAH", "ZACK": "ZACHARIAH",
+
+		// ---------- Female names ----------
+
+		// Elizabeth
+		"LIZ": "ELIZABETH", "LIZZIE": "ELIZABETH", "LIZZY": "ELIZABETH",
+		"BETH": "ELIZABETH", "BETTY": "ELIZABETH", "BETTE": "ELIZABETH",
+		"BESS": "ELIZABETH", "BESSIE": "ELIZABETH", "ELIZA": "ELIZABETH",
+		"ELIZ": "ELIZABETH", "LIBBY": "ELIZABETH",
+
+		// Mary
+		"MOLLY": "MARY", "POLLY": "MARY", "MAE": "MARY", "MAMIE": "MARY",
+
+		// Margaret
+		"MAG": "MARGARET", "MAGGIE": "MARGARET", "MEG": "MARGARET",
+		"PEGGY": "MARGARET", "MARG": "MARGARET", "MARGT": "MARGARET",
+		"RITA": "MARGARET",
+
+		// Catherine / Katherine
+		"KATE": "CATHERINE", "KATIE": "CATHERINE", "KIT": "CATHERINE",
+		"KITTY": "CATHERINE", "KATH": "CATHERINE",
+
+		// Sarah
+		"SARA": "SARAH", "SALLY": "SARAH", "SAL": "SARAH",
+
+		// Susan / Susannah
+		"SUE": "SUSAN", "SUSIE": "SUSAN", "SUSY": "SUSAN",
+		"SUSY": "SUSANNAH", "SUSA": "SUSANNAH",
+
+		// Ann / Anne / Hannah
+		"ANNIE": "ANN", "ANNA": "ANN", "NAN": "ANN", "NANNY": "ANN",
+		"HANNA": "HANNAH",
+
+		// Martha
+		"MART": "MARTHA", "MATTIE": "MARTHA",
+
+		// Rebecca
+		"BECCA": "REBECCA", "BECKY": "REBECCA",
+
+		// Caroline / Carolina
+		"CARRIE": "CAROLINE", "CAROL": "CAROLINE",
+
+		// Eleanor
+		"NELL": "ELEANOR", "NELLIE": "ELEANOR", "NORA": "ELEANOR",
+
+		// Frances
+		"FANNY": "FRANCES",
+
+		// Harriet
+		"HATTIE": "HARRIET",
+
+		// Louisa
+		"LOU": "LOUISA", "LULA": "LOUISA",
+
+		// Matilda
+		"TILLY": "MATILDA", "TILLIE": "MATILDA",
+
+		// Virginia
+		"GINNY": "VIRGINIA",
+
+		// Lavinia
+		"VINA": "LAVINIA", "VINEY": "LAVINIA",
+
+		// Priscilla
+		"PRISSY": "PRISCILLA", "CILLA": "PRISCILLA",
+
+		// Delilah
+		"DELIA": "DELILAH", "LILA": "DELILAH",
+
+		// Lucinda
+		"LUCY": "LUCINDA",
+
+		// Phillis / Phyllis (common in enslaved records)
+		"PHILLIS": "PHYLLIS",
+
+		// Minerva
+		"MINNIE": "MINERVA",
+	};
+
+	return map[clean] || clean;
 }
 
 // --- GRID RENDERING ---
@@ -284,6 +505,169 @@ function createSelect(options) {
 	return s;
 }
 
+// --- NAME FREQUENCY & WEIGHT MODIFIER ---
+
+let firstNameFreq = new Map();
+let lastNameFreq = new Map();
+
+function buildNameFrequencies(dataset) {
+	const fnIdx = headers.indexOf('first_name');
+	const lnIdx = headers.indexOf('last_name');
+	firstNameFreq = new Map();
+	lastNameFreq = new Map();
+	for (const row of dataset) {
+		if (fnIdx !== -1 && row[fnIdx]) {
+			const fn = String(row[fnIdx]).toLowerCase().trim();
+			if (fn) firstNameFreq.set(fn, (firstNameFreq.get(fn) || 0) + 1);
+		}
+		if (lnIdx !== -1 && row[lnIdx]) {
+			const ln = String(row[lnIdx]).toLowerCase().trim();
+			if (ln) lastNameFreq.set(ln, (lastNameFreq.get(ln) || 0) + 1);
+		}
+	}
+}
+
+function getNameWeightModifier(name, freqMap) {
+	if (!name) return 0;
+	const key = name.toLowerCase().trim();
+	const count = freqMap.get(key);
+	if (count === undefined) return 0;
+	if (count <= 5)   return +15;  // Very Rare
+	if (count <= 20)  return +5;   // Uncommon
+	if (count <= 100) return 0;    // Average
+	if (count <= 500) return -5;   // Common
+	return -15;                    // Extremely Common
+}
+
+// --- RANKING ALGORITHM ---
+
+function rankSearchResult(row, criteria) {
+	let score = 0;
+
+	const get = (field) => {
+		const idx = headers.indexOf(field);
+		return idx !== -1 ? String(row[idx] ?? '').trim() : '';
+	};
+
+	// ---- Name Matching ----
+	const cFullName   = (criteria['full_name']  || '').trim();
+	const cLastName   = (criteria['last_name']  || '').trim();
+	const cFirstName  = (criteria['first_name'] || '').trim();
+
+	const rFullName  = get('full_name');
+	const rLastName  = get('last_name');
+	const rFirstName = get('first_name');
+	const rNormName  = get('norm_name');
+
+	let firstNameMatched = false;
+	let lastNameMatched  = false;
+
+	if (cFullName) {
+		// full_name was specified as a criterion
+		if (rFullName.toLowerCase() === cFullName.toLowerCase()) {
+			score += 100;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else {
+			// Try last/first exact match
+			const rLast  = rLastName.toLowerCase();
+			const rFirst = rFirstName.toLowerCase();
+			const cLast  = cLastName.toLowerCase();
+			const cFirst = cFirstName.toLowerCase();
+			if (cLast && rLast === cLast && cFirst && rFirst === cFirst) {
+				score += 80;
+				firstNameMatched = true;
+				lastNameMatched  = true;
+			}
+		}
+	} else if (cLastName) {
+		const rLast  = rLastName.toLowerCase();
+		const rFirst = rFirstName.toLowerCase();
+		const cLast  = cLastName.toLowerCase();
+		const cFirst = cFirstName.toLowerCase();
+
+		// Compute the criteria norm_name from criteria's first_name (NYSIIS of normalized first)
+		const cNormName = nysiis(normalizeFirstName(cFirstName));
+
+		if (rLast === cLast && cFirst && rFirst === cFirst) {
+			// last_name identical AND first_name identical
+			score += 80;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else if (rLast === cLast && cFirst && rNormName && rNormName.toUpperCase() === cNormName) {
+			// last_name identical AND norm_name identical in both datasets
+			score += 70;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else if (rLast === cLast && cFirst && jaroWinkler(rFirst, cFirst) > 0.8) {
+			// last_name identical AND first_name JW > 0.8
+			score += 60;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else if (rLast === cLast && cFirst.length === 1 && rFirst.charAt(0) === cFirst.charAt(0)) {
+			// last_name identical AND criteria first_name is a single initial that matches
+			score += 40;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else if (rLast === cLast && cFirst && rFirst.charAt(0) === cFirst.charAt(0)) {
+			// last_name identical AND first initial identical
+			score += 20;
+			firstNameMatched = true;
+			lastNameMatched  = true;
+		} else if (cFirst && jaroWinkler(rFirst, cFirst) >= 0.85) {
+			// first_name JW >= 0.85 (last name not matched)
+			score += 20;
+			firstNameMatched = true;
+		}
+	}
+
+	// ---- Common Name Compensation ----
+	if (firstNameMatched) {
+		score += getNameWeightModifier(cFirstName || rFirstName, firstNameFreq);
+	}
+	if (lastNameMatched) {
+		score += getNameWeightModifier(cLastName || rLastName, lastNameFreq);
+	}
+
+	// ---- Birth Year ----
+	const cBirthYear = parseInt(criteria['birth_year']);
+	const rBirthYear = parseInt(get('birth_year'));
+	if (!isNaN(cBirthYear) && !isNaN(rBirthYear)) {
+		const diff = Math.abs(cBirthYear - rBirthYear);
+		if (diff === 0)      score += 50;
+		else if (diff <= 2)  score += 30;
+		else if (diff <= 5)  score += 5;
+	}
+
+	// ---- Occupation ----
+	const cOcc = (criteria['norm_occupation'] || '').toLowerCase();
+	const rOcc = get('norm_occupation').toLowerCase();
+	if (cOcc && rOcc && cOcc === rOcc) score += 10;
+
+	// ---- Penalties ----
+	// Gender mismatch
+	const cGender = (criteria['gender'] || '').toUpperCase();
+	const rGender = get('gender').toUpperCase();
+	if (cGender && rGender && cGender !== rGender) score -= 200;
+
+	// Contradictory birth_place
+	const cBP = (criteria['birth_place'] || '').toLowerCase();
+	const rBP = get('birth_place').toLowerCase();
+	if (cBP && rBP && cBP !== rBP) score -= 50;
+
+	// Race mismatch: B or M in one, W in the other
+	const cRace = (criteria['race'] || (criteria['norm_race'] || '')).toUpperCase();
+	const rRace = (get('race') || get('norm_race')).toUpperCase();
+	if (cRace && rRace) {
+		const bmSet = new Set(['B', 'M']);
+		if ((bmSet.has(cRace) && rRace === 'W') || (cRace === 'W' && bmSet.has(rRace))) {
+			score -= 50;
+		}
+	}
+
+	return score;
+}
+
 // --- SEARCH LOGIC ---
 
 function performSearch() {
@@ -324,8 +708,8 @@ function performSearch() {
 				const targetNysiis = nysiis(criteriaVal);
 				const rowNysiis = nysiisIdx !== -1 ? String(row[nysiisIdx]) : nysiis(rowVal);
 
-				const literalMatch = useJaro 
-					? jaroWinkler(rowVal.toLowerCase(), criteriaVal.toLowerCase()) >= 0.8 
+				const literalMatch = useJaro
+					? jaroWinkler(rowVal.toLowerCase(), criteriaVal.toLowerCase()) >= 0.8
 					: rowVal.toLowerCase() === criteriaVal.toLowerCase();
 				const nysiisMatch = rowNysiis === targetNysiis;
 
@@ -339,8 +723,8 @@ function performSearch() {
 				const targetNorm = normalizeFirstName(criteriaVal);
 				const rowNorm = normFirstIdx !== -1 ? String(row[normFirstIdx]) : normalizeFirstName(rowVal);
 
-				const literalMatch = useJaro 
-					? jaroWinkler(rowVal.toLowerCase(), criteriaVal.toLowerCase()) >= 0.8 
+				const literalMatch = useJaro
+					? jaroWinkler(rowVal.toLowerCase(), criteriaVal.toLowerCase()) >= 0.8
 					: rowVal.toLowerCase() === criteriaVal.toLowerCase();
 				const normMatch = rowNorm === targetNorm;
 
@@ -366,10 +750,10 @@ function performSearch() {
 				} else {
 					const lowerRow = rowVal.toLowerCase();
 					const lowerCrit = criteriaVal.toLowerCase();
-					
+
 					// Case-insensitive partial match is ALWAYS allowed first
 					const partialMatch = lowerRow.includes(lowerCrit);
-					
+
 					if (partialMatch) {
 						// Found a literal substring, we're good
 					} else if (useJaro && jaroWinkler(lowerRow, lowerCrit) >= 0.8) {
@@ -383,12 +767,26 @@ function performSearch() {
 		return true;
 	});
 
-	renderDataGrid('results', headers, resultsData);
+	// Build name frequency tables from the full source so ranking modifiers are calibrated
+	buildNameFrequencies(currentSourceData);
+
+	// Score and rank each result
+	const scored = resultsData.map(row => ({
+		row,
+		score: rankSearchResult(row, criteria)
+	}));
+	scored.sort((a, b) => b.score - a.score);
+
+	// Prepend _score column
+	const rankedHeaders = ['_score', ...headers];
+	resultsData = scored.map(({ row, score }) => [score, ...row]);
+
+	renderDataGrid('results', rankedHeaders, resultsData);
 }
 
-function renderDataGrid(type, headers, data) {
-	if (type === 'source') sourceGrid.setData(headers, data);
-	else resultsGrid.setData(headers, data, null, sourceGrid.columnWidths);
+function renderDataGrid(type, hdrs, data) {
+	if (type === 'source') sourceGrid.setData(hdrs, data);
+	else resultsGrid.setData(hdrs, data, null, sourceGrid.columnWidths);
 }
 
 // --- INITIALIZATION ---
@@ -405,7 +803,7 @@ document.getElementById('clear-btn').addEventListener('click', () => {
 	document.getElementById('use-jaro').checked = true;
 	const inputs = document.querySelectorAll('#search-grid input, #search-grid select');
 	inputs.forEach(i => i.value = '');
-	
+
 	// Clear results data and re-render
 	resultsData = [];
 	renderDataGrid('results', headers, resultsData);
@@ -431,13 +829,20 @@ document.addEventListener('change', (e) => {
 
 function sortData(type, field, direction) {
 	const data = type === 'source' ? currentSourceData : resultsData;
-	const colIdx = headers.indexOf(field);
+	// Results may have a prepended _score column — detect it
+	const activeHeaders = (type === 'results' && resultsData.length > 0 &&
+		headers.indexOf('_score') === -1 && resultsData[0].length === headers.length + 1)
+		? ['_score', ...headers]
+		: headers;
+	const colIdx = activeHeaders.indexOf(field);
 
 	data.sort((a, b) => {
-		if (a[colIdx] < b[colIdx]) return -1 * direction;
-		if (a[colIdx] > b[colIdx]) return 1 * direction;
+		const av = isNaN(a[colIdx]) ? a[colIdx] : Number(a[colIdx]);
+		const bv = isNaN(b[colIdx]) ? b[colIdx] : Number(b[colIdx]);
+		if (av < bv) return -1 * direction;
+		if (av > bv) return 1 * direction;
 		return 0;
 	});
 
-	renderDataGrid(type, headers, data);
+	renderDataGrid(type, activeHeaders, data);
 }
