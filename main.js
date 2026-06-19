@@ -7,14 +7,15 @@ let sourceGrid, resultsGrid;
 
 // --- CONFIG & STATE ---
 const SOURCES = {
-	"A1880C": { name: "Albemarle 1880 Census", url: "https://docs.google.com/spreadsheets/d/1K9DA3aoXkU_Yicts8Umtr92N9Hug3cdeTHcUN1gDf4E/export?format=csv" },
-	"A1870C": { name: "Albemarle 1870 Census", url: "https://docs.google.com/spreadsheets/d/1BvrDE7-hJ-qUnTlZXw4fX1AcphGtdYjr9opJy2d-5Hg/export?format=csv" },
-	"A1860C": { name: "Albemarle 1860 Census", url: "https://docs.google.com/spreadsheets/d/1CUyPRnbZw16LtrugeY-EuqfzwPkJzCx-uRo2DBpJc-Y/export?format=csv" },
-	"A1860SC": { name: "Albemarle 1860 Slave Census", url: "https://docs.google.com/spreadsheets/d/1c4Dn747B-rRbK8_x0H78XmddksnGECLLj_xuaP_6zg8/export?format=csv" },
-	"A1850SC": { name: "Albemarle 1850 Slave Census", url: "https://docs.google.com/spreadsheets/d/1Jf2zsFW_sh-QVmwhJUD8SNamu-kflhqPONJky04_zmg/export?format=csv" },
-	"AFBR": { name: "Albemarle Free Black Records", url: "https://docs.google.com/spreadsheets/d/1zU5MIzmXrO6dDoxBu0VaE1Wc1Ihwh56BIJhSCPPxqT4/export?format=csv" },
-	"AFB": { name: "Albemarle Freedman’s Bureau", url: "https://docs.google.com/spreadsheets/d/1BLkM18o7wF30uoV8j9gerlM9AGro1ucZAwjjBNNswa0/export?format=csv" },
-	"AFG": { name: "Albemarle Find-a-grave Records", url: "https://docs.google.com/spreadsheets/d/1zU5MIzmXrO6dDoxBu0VaE1Wc1Ihwh56BIJhSCPPxqT4/export?format=csv" },
+	"ALB-CN-1870": { name: "Albemarle 1870 Census", url: "https://docs.google.com/spreadsheets/d/1BvrDE7-hJ-qUnTlZXw4fX1AcphGtdYjr9opJy2d-5Hg/export?format=csv" },
+	"ALB-CN-1880": { name: "Albemarle 1880 Census", url: "https://docs.google.com/spreadsheets/d/1W4Z4mu9LqnrxUhpAi5r2nxJgNFW2HLUhMbAohDzR7Qo/export?format=csv" },
+	"ALB-FG": { name: "Albemarle Find-A-Grave Records", url: "https://docs.google.com/spreadsheets/d/1zU5MIzmXrO6dDoxBu0VaE1Wc1Ihwh56BIJhSCPPxqT4/export?format=csv" },
+	"ALB-FL": { name: "Albemarle Freedmans List", url: "https://docs.google.com/spreadsheets/d/1tK11JhWHcsSSh5YNsxVJWnUwgJ2mn99FJyBo95vcXt8/export?format=csv" },
+	"ALB-VR": { name: "Albemarle Vital Records", url: "https://docs.google.com/spreadsheets/d/1jeJ_oBYrJVwSCEnkb26Cixy50SD0ghWqFLyCr2MciSQ/export?format=csv" },
+	"ALB-FRB": { name: "Albemarle Free Black Records", url: "https://docs.google.com/spreadsheets/d/1BLkM18o7wF30uoV8j9gerlM9AGro1ucZAwjjBNNswa0/export?format=csv" },
+	"ALB-SS-1850": { name: "Albemarle 1850 Slave Census", url: "https://docs.google.com/spreadsheets/d/1Jf2zsFW_sh-QVmwhJUD8SNamu-kflhqPONJky04_zmg/export?format=csv" },
+	"ALB-SS-1860": { name: "Albemarle 1860 Slave Census", url: "https://docs.google.com/spreadsheets/d/1c4Dn747B-rRbK8_x0H78XmddksnGECLLj_xuaP_6zg8/export?format=csv" },
+	"ALB-CH": { name: "Albemarle Church Records", url: "https://docs.google.com/spreadsheets/d/1f9A99ZuJHJt8zCakNgLdniIOpiYkf1uIAKmnaJ4Ax40/export?format=csv" }
 };
 
 let currentSourceData = [];
@@ -429,9 +430,6 @@ function generateMockData(sourceName, rowCount = 500) {
 	if (sourceName.includes("Slave")) {
 		baseHeaders.push("owner_first", "owner_last");
 	}
-	if (sourceName.includes("Census") || sourceName.includes("Records")) {
-		baseHeaders.push("norm_first_name", "nysiis", "norm_occupation");
-	}
 
 	const data = [baseHeaders];
 	for (let i = 1; i <= rowCount; i++) {
@@ -532,8 +530,8 @@ function getNameWeightModifier(name, freqMap) {
 	const key = name.toLowerCase().trim();
 	const count = freqMap.get(key);
 	if (count === undefined) return 0;
-	if (count <= 5)   return +15;  // Very Rare
-	if (count <= 20)  return +5;   // Uncommon
+	if (count <= 5) return +15;  // Very Rare
+	if (count <= 20) return +5;   // Uncommon
 	if (count <= 100) return 0;    // Average
 	if (count <= 500) return -5;   // Common
 	return -15;                    // Extremely Common
@@ -550,40 +548,40 @@ function rankSearchResult(row, criteria) {
 	};
 
 	// ---- Name Matching ----
-	const cFullName   = (criteria['full_name']  || '').trim();
-	const cLastName   = (criteria['last_name']  || '').trim();
-	const cFirstName  = (criteria['first_name'] || '').trim();
+	const cFullName = (criteria['full_name'] || '').trim();
+	const cLastName = (criteria['last_name'] || '').trim();
+	const cFirstName = (criteria['first_name'] || '').trim();
 
-	const rFullName  = get('full_name');
-	const rLastName  = get('last_name');
+	const rFullName = get('full_name');
+	const rLastName = get('last_name');
 	const rFirstName = get('first_name');
-	const rNormName  = get('norm_name');
+	const rNormName = get('norm_name');
 
 	let firstNameMatched = false;
-	let lastNameMatched  = false;
+	let lastNameMatched = false;
 
 	if (cFullName) {
 		// full_name was specified as a criterion
 		if (rFullName.toLowerCase() === cFullName.toLowerCase()) {
 			score += 100;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else {
 			// Try last/first exact match
-			const rLast  = rLastName.toLowerCase();
+			const rLast = rLastName.toLowerCase();
 			const rFirst = rFirstName.toLowerCase();
-			const cLast  = cLastName.toLowerCase();
+			const cLast = cLastName.toLowerCase();
 			const cFirst = cFirstName.toLowerCase();
 			if (cLast && rLast === cLast && cFirst && rFirst === cFirst) {
 				score += 80;
 				firstNameMatched = true;
-				lastNameMatched  = true;
+				lastNameMatched = true;
 			}
 		}
 	} else if (cLastName) {
-		const rLast  = rLastName.toLowerCase();
+		const rLast = rLastName.toLowerCase();
 		const rFirst = rFirstName.toLowerCase();
-		const cLast  = cLastName.toLowerCase();
+		const cLast = cLastName.toLowerCase();
 		const cFirst = cFirstName.toLowerCase();
 
 		// Compute the criteria norm_name from criteria's first_name (NYSIIS of normalized first)
@@ -593,27 +591,27 @@ function rankSearchResult(row, criteria) {
 			// last_name identical AND first_name identical
 			score += 80;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else if (rLast === cLast && cFirst && rNormName && rNormName.toUpperCase() === cNormName) {
 			// last_name identical AND norm_name identical in both datasets
 			score += 70;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else if (rLast === cLast && cFirst && jaroWinkler(rFirst, cFirst) > 0.8) {
 			// last_name identical AND first_name JW > 0.8
 			score += 60;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else if (rLast === cLast && cFirst.length === 1 && rFirst.charAt(0) === cFirst.charAt(0)) {
 			// last_name identical AND criteria first_name is a single initial that matches
 			score += 40;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else if (rLast === cLast && cFirst && rFirst.charAt(0) === cFirst.charAt(0)) {
 			// last_name identical AND first initial identical
 			score += 20;
 			firstNameMatched = true;
-			lastNameMatched  = true;
+			lastNameMatched = true;
 		} else if (cFirst && jaroWinkler(rFirst, cFirst) >= 0.85) {
 			// first_name JW >= 0.85 (last name not matched)
 			score += 20;
@@ -634,9 +632,9 @@ function rankSearchResult(row, criteria) {
 	const rBirthYear = parseInt(get('birth_year'));
 	if (!isNaN(cBirthYear) && !isNaN(rBirthYear)) {
 		const diff = Math.abs(cBirthYear - rBirthYear);
-		if (diff === 0)      score += 50;
-		else if (diff <= 2)  score += 30;
-		else if (diff <= 5)  score += 5;
+		if (diff === 0) score += 50;
+		else if (diff <= 2) score += 30;
+		else if (diff <= 5) score += 5;
 	}
 
 	// ---- Occupation ----
@@ -777,8 +775,8 @@ function performSearch() {
 	}));
 	scored.sort((a, b) => b.score - a.score);
 
-	// Prepend _score column
-	const rankedHeaders = ['_score', ...headers];
+	// Prepend score column
+	const rankedHeaders = ['score', ...headers];
 	resultsData = scored.map(({ row, score }) => [score, ...row]);
 
 	renderDataGrid('results', rankedHeaders, resultsData);
@@ -829,10 +827,10 @@ document.addEventListener('change', (e) => {
 
 function sortData(type, field, direction) {
 	const data = type === 'source' ? currentSourceData : resultsData;
-	// Results may have a prepended _score column — detect it
+	// Results may have a prepended score column — detect it
 	const activeHeaders = (type === 'results' && resultsData.length > 0 &&
-		headers.indexOf('_score') === -1 && resultsData[0].length === headers.length + 1)
-		? ['_score', ...headers]
+		headers.indexOf('score') === -1 && resultsData[0].length === headers.length + 1)
+		? ['score', ...headers]
 		: headers;
 	const colIdx = activeHeaders.indexOf(field);
 

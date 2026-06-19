@@ -1,14 +1,14 @@
 :root {
-	--control-bg: #eeeeee;
+	--control-bg: #f3f3f3;
 	--display-bg: #ffffff;
-	--search-bg: #dddddd;
-	--results-bg: #dddddd;
-	--header-bg: #999999;
+	--search-bg: #f3f3f3;
+	--results-bg: #e5e5e5;
+	--header-bg: #aaa;
 	--header-text: #ffffff;
-	--primary-font: 'Inter', sans-serif;
-	--accent-color: #2e7d32;
-	/* Green for Search button */
-	--danger-color: #d32f2f;
+	--primary-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+	--accent-color: #0078d7;
+	/* Blue for primary actions */
+	--danger-color: #d9534f;
 	/* Red for Clear button */
 	--border-color: #cccccc;
 	--glass-bg: rgba(255, 255, 255, 0.1);
@@ -24,7 +24,7 @@
 
 body {
 	font-family: var(--primary-font);
-	background-color: #f0f0f0;
+	background-color: var(--control-bg);
 	height: 100vh;
 	display: flex;
 	flex-direction: row;
@@ -92,7 +92,7 @@ select {
 .pane-label {
 	padding: 5px 10px;
 	background: var(--header-bg);
-	color: white;
+	color: var(--header-text);
 	font-weight: bold;
 	font-size: 0.8rem;
 	z-index: 50;
@@ -173,7 +173,7 @@ select {
 	color: black;
 	width: 200px;
 	flex: 0 0 250px;
-	border-left: 1px solid #000;
+	border-right: 1px solid var(--border-color);
 	overflow-y: auto;
 	height: 100vh;
 	display: flex;
@@ -229,32 +229,35 @@ select {
 }
 
 .btn {
-	padding: 8px 20px;
-	border: none;
-	border-radius: 4px;
-	font-weight: bold;
+	padding: 8px 16px;
+	border-radius: 8px;
+	font-weight: 600;
+	font-size: 13px;
 	cursor: pointer;
-	transition: opacity 0.2s;
+	transition: transform 0.1s ease;
+	border: 1px solid transparent;
 }
 
 .btn:hover {
-	opacity: 0.8;
+	transform: translateY(-1px);
 }
 
 .btn-search {
-	background-color: var(--accent-color);
-	color: white;
+	background: #eaf2fb;
+	color: #185fa5;
+	border-color: #b5d4f4;
 }
 
 .btn-clear {
-	background-color: var(--danger-color);
-	color: white;
+	background: #fbe9e7;
+	color: #c0392b;
+	border-color: #f5c6cb;
 }
 
 /* Results Display Pane */
 #results-display-pane {
 	flex-grow: 1;
-	background-color: #eeeeee;
+	background-color: var(--results-bg);
 	overflow: auto;
 	position: relative;
 	width: calc(100% - 32px);

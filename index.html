@@ -8,59 +8,25 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+	<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 	<link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-	<div id="main-content">
-		<div id="control-pane">
-			<img src="env/assets/vlogo.png" alt="Verité" class="logo">
-			<div class="title">Source Search</div>
-			<div class="controls">
-				<div class="control-unit">
-					<label for="source-select">Load source:</label>
-					<select id="source-select" style="border-radius: 32px;">
-						<option value="">Select a source...</option>
-						<option value="A1880C">Albemarle 1880 Census</option>
-						<option value="A1870C">Albemarle 1870 Census</option>
-						<option value="A1860C">Albemarle 1860 Census</option>
-						<option value="A1860SC">Albemarle 1860 Slave Census</option>
-						<option value="A1850SC">Albemarle 1850 Slave Census</option>
-						<option value="AFBR">Albemarle Free Black Records</option>
-						<option value="AFB">Albemarle Freedman’s Bureau</option>
-						<option value="AFG">Albemarle Find-a-grave Records</option>
-					</select>
-				</div>
-			</div>
-		</div>
-
-		<div class="pane-label" style="margin:16px;background-color:#a73c3c" id="source-label">No source loaded yet...
-		</div>
-		<div id="source-display-pane">
-			<div id="source-grid-container`">
-				<table id="source-grid" class="data-grid">
-					<thead id="source-header"></thead>
-					<tbody id="source-body"></tbody>
-				</table>
-			</div>
-		</div>
-
-		<div class="pane-label" id="results-label" style="background-color:#2e7d32">Search
-			Results (0 rows)</div>
-		<div id="results-display-pane">`
-			<div id="results-grid-container">
-				<table id="results-grid" class="data-grid">
-					<thead id="results-header"></thead>
-					<tbody id="results-body"></tbody>
-				</table>
-			</div>
-		</div>
-	</div>
-
 	<div id="search-pane">
-		<div class="pane-label" style="display:flex;justify-content:center;background-color:#2e7d32;margin:18px 0">
-			Search Criteria
+		<div class="control-unit">
+			<select id="source-select" style="border-radius: 32px;">
+				<option value="">Select a source...</option>
+				<option value="ALB-CN-1880">Albemarle 1880 Census</option>
+				<option value="ALB-CN-1870">Albemarle 1870 Census</option>
+				<option value="ALB-SS-1850">Albemarle 1850 Slave Census</option>
+				<option value="ALB-FRB">Albemarle Free Black Records</option>
+				<option value="ALB-FL">Albemarle Freedman’s Bureau</option>
+				<option value="ALB-FG">Albemarle Find-a-grave Records</option>
+				<option value="ALB-CH">Albemarle Church Records</option>
+			</select>
 		</div>
+
 		<br>
 		<div id="search-all-container" class="field-unit"
 			style="margin-bottom: 12px; border-bottom: 1px solid #aaa; padding-bottom: 12px;">
@@ -89,6 +55,31 @@
 			<button id="clear-btn" class="btn btn-clear">Clear</button>
 		</div>
 		<br>
+	</div>
+	<div id="main-content">
+		<div id="control-pane">
+			<div class="controls">
+			</div>
+		</div>
+
+		<div id="source-display-pane" style="background-color:#f3f3f3">
+			<div id="source-grid-container`">
+				<table id="source-grid" class="data-grid">
+					<thead id="source-header"></thead>
+					<tbody id="source-body"></tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="pane-label" id="results-label" style="margin: 16px 16px 8px 16px;">SEARCH RESULTS</div>
+		<div id="results-display-pane" style="background-color:#f3f3f3">
+			<div id="results-grid-container">
+				<table id="results-grid" class="data-grid">
+					<thead id="results-header"></thead>
+					<tbody id="results-body"></tbody>
+				</table>
+			</div>
+		</div>
 	</div>
 
 	<div id="loading-overlay">
